@@ -197,27 +197,28 @@ function AddItemContent() {
                   const currentRotation = formData[`rotation_${slot}`] || 0;
                   return (
                     <div key={slot} className="group relative w-full h-64 bg-white border-2 border-dashed border-slate-300 rounded-[32px] overflow-hidden flex items-center justify-center transition-all hover:border-amber-400">
-                      {previews[slot] ? (
-                        <>
-                          <img 
-                            src={previews[slot]} 
-                            className="w-full h-full object-contain p-4" 
-                            style={{ transform: `rotate(${currentRotation}deg)` }} 
-                            alt={slot} 
-                          />
-                          <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-                            <button type="button" onClick={() => setZoomedImage({ url: previews[slot], rotation: currentRotation })} className="bg-white p-2 rounded-full">🔍</button>
-                            <button type="button" onClick={() => setFormData((prev: any) => ({ ...prev, [`rotation_${slot}`]: (currentRotation + 90) % 360 }))} className="bg-white p-2 rounded-full">🔄</button>
-                            <button type="button" onClick={() => { setPreviews((prev: any) => ({ ...prev, [slot]: null })); setImageFiles((prev: any) => ({ ...prev, [slot]: null })); }} className="bg-red-500 p-2 rounded-full text-white">🗑️</button>
-                          </div>
-                        </>
-                      ) : (
-                        <div className="relative w-full h-full flex flex-col items-center justify-center text-slate-400">
-                          <span className="text-3xl">+</span>
-                          <span className="text-[10px] font-black uppercase mt-1">{slot}</span>
-                          <input type="file" accept="image/*" capture="environment" onChange={(e) => handleFileChange(e, slot)} className="absolute inset-0 opacity-0 cursor-pointer" />
-                        </div>
-                      )}
+{previews[slot] ? (
+  <>
+    <img 
+      src={previews[slot]} 
+      className="w-full h-full object-contain p-4" 
+      style={{ transform: `rotate(${currentRotation}deg)` }} 
+      alt={slot} 
+    />
+    {/* On ajoute group-active pour le tactile et z-30 pour passer devant */}
+    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 group-active:opacity-100 transition-opacity flex items-center justify-center gap-3 z-30">
+      <button type="button" onClick={(e) => { e.stopPropagation(); setZoomedImage({ url: previews[slot], rotation: currentRotation }); }} className="bg-white p-3 rounded-full shadow-lg active:scale-90 transition-transform">🔍</button>
+      <button type="button" onClick={(e) => { e.stopPropagation(); setFormData((prev: any) => ({ ...prev, [`rotation_${slot}`]: (currentRotation + 90) % 360 })); }} className="bg-white p-3 rounded-full shadow-lg active:scale-90 transition-transform">🔄</button>
+      <button type="button" onClick={(e) => { e.stopPropagation(); setPreviews((prev: any) => ({ ...prev, [slot]: null })); setImageFiles((prev: any) => ({ ...prev, [slot]: null })); }} className="bg-red-500 p-3 rounded-full text-white shadow-lg active:scale-90 transition-transform">🗑️</button>
+    </div>
+  </>
+) : (
+  <div className="relative w-full h-full flex flex-col items-center justify-center text-slate-400">
+    <span className="text-3xl">+</span>
+    <span className="text-[10px] font-black uppercase mt-1">{slot}</span>
+    <input type="file" accept="image/*" capture="environment" onChange={(e) => handleFileChange(e, slot)} className="absolute inset-0 opacity-0 cursor-pointer z-10" />
+  </div>
+)}
                     </div>
                   );
                 })}
