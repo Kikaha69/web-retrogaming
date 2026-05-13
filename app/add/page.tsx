@@ -175,7 +175,7 @@ export default function AddItemPage() {
       setLoading(false)
     }
   }
-
+console.log("BUILD TEST");
   return (
     <main className="min-h-screen bg-slate-50 p-4 md:p-12 text-black">
       <div className="max-w-6xl mx-auto">
