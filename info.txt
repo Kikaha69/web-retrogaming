@@ -1,0 +1,23 @@
+npm run dev
+
+next.js
+supabase.com
+
+
+cloudinary.com
+pour les photos
+
+Upload Preset Name : Inventaire_Retrogaming
+
+
+turso 
+pour la Bdd
+
+Bdd : InventaireRetrogaming
+libsql://inventaireretrogaming-stephanelh.aws-eu-west-1.turso.io
+
+eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3NzYyODg5MDEsImlkIjoiMDE5ZDkzMGYtM2EwMS03MjliLTgxMjAtNTFmNTk3YTE2ODhhIiwicmlkIjoiMDZlYWJiZGEtZTgxMS00NjY3LWFiMzktNDNiYTMyOTk0Njk3In0.0KycUhrygh0huoGiFHS7Yh83iFcEPg0DupbDHLZ-OVBDTvkk6dSB0MJo6I8p6h9gxvg7wi_tzGtBPBdfDn39Dg
+
+
+
+npm install @libsql/client
