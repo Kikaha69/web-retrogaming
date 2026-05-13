@@ -63,9 +63,11 @@ function AddItemContent() {
     }
 
     async function fetchBrands() {
-      const res = await fetch('/api/brands');
-      const data = await res.json();
-      if (Array.isArray(data)) setBrands(data);
+      try {
+        const res = await fetch('/api/brands');
+        const data = await res.json();
+        if (Array.isArray(data)) setBrands(data);
+      } catch (e) { console.error(e); }
     }
     fetchBrands();
   }, [searchParams]);
@@ -76,9 +78,11 @@ function AddItemContent() {
         setPlatforms([]);
         return;
       }
-      const res = await fetch(`/api/platforms?brand_id=${selectedBrand}`);
-      const data = await res.json();
-      if (Array.isArray(data)) setPlatforms(data);
+      try {
+        const res = await fetch(`/api/platforms?brand_id=${selectedBrand}`);
+        const data = await res.json();
+        if (Array.isArray(data)) setPlatforms(data);
+      } catch (e) { console.error(e); }
     }
     fetchPlatforms();
   }, [selectedBrand]);
@@ -113,7 +117,7 @@ function AddItemContent() {
     setNewPlatformName('');
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement HTMLSelectElement HTMLTextAreaElement |>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
     const val = type === 'checkbox' ? (e.target as HTMLInputElement).checked : value;
     setFormData((prev: any) => ({ ...prev, [name]: val }));
@@ -130,7 +134,7 @@ function AddItemContent() {
     data.append("file", file);
     data.append("upload_preset", "Inventaire_Retrogaming");
     
-    const res = await fetch(`[https://api.cloudinary.com/v1_1/dehv2hd06/image/upload](https://api.cloudinary.com/v1_1/dehv2hd06/image/upload)`, {
+    const res = await fetch(`https://api.cloudinary.com/v1_1/dehv2hd06/image/upload`, {
       method: "POST",
       body: data
     });
@@ -186,7 +190,6 @@ function AddItemContent() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            
             <div className="lg:col-span-4 space-y-6">
               <h3 className="font-black text-xl uppercase border-l-4 border-amber-500 pl-3">Photos</h3>
               <div className="flex flex-col gap-4">
@@ -221,7 +224,6 @@ function AddItemContent() {
               </div>
             </div>
 
-            
             <div className="lg:col-span-8 space-y-8 bg-white p-6 md:p-10 rounded-[40px] shadow-sm">
               <section className="space-y-4">
                 <h3 className="font-black text-indigo-900 uppercase text-xs border-b pb-2">1. Identification</h3>
@@ -291,17 +293,8 @@ function AddItemContent() {
 // --- PAGE EXPORT ---
 export default function AddItemPage() {
   return (
-    <Suspense className="p-20 text-center font-black text-black" fallback="{<div">Chargement...</div>}>
-      <AddItemContent/>
+    <Suspense fallback={<div className="p-20 text-center font-black text-black">Chargement...</div>}>
+      <AddItemContent />
     </Suspense>
-  );
-}
-
-function Checkbox({ label, name, checked, onChange }: any) {
-  return (
-    <label className="flex items-center gap-2 cursor-pointer bg-white px-3 py-2 rounded-lg shadow-sm ring-1 ring-slate-100">
-      <input type="checkbox" name={name} checked={checked} onChange={onChange} className="w-4 h-4 rounded text-indigo-600" />
-      <span className="text-[10px] font-black text-slate-700 uppercase">{label}</span>
-    </label>
   );
 }
