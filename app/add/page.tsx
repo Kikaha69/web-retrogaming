@@ -1,26 +1,27 @@
 'use client';
 
-// Ajoute cette ligne pour forcer le rendu dynamique
 export const dynamic = 'force-dynamic';
-import { useState, useEffect, ChangeEvent } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import Link from 'next/link'
 
-export default function AddItemPage() {
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const [mode, setMode] = useState<'hardware' | 'games'>('hardware')
-  const [loading, setLoading] = useState(false)
+import { useState, useEffect, ChangeEvent, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 
-  const [brands, setBrands] = useState<any[]>([])
-  const [platforms, setPlatforms] = useState<any[]>([])
-  const [selectedBrand, setSelectedBrand] = useState('')
+// --- COMPOSANT DE CONTENU (Logique principale) ---
+function AddItemContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [mode, setMode] = useState<'hardware' | 'games'>('hardware');
+  const [loading, setLoading] = useState(false);
 
-  const [isAddingBrand, setIsAddingBrand] = useState(false)
-  const [newBrandName, setNewBrandName] = useState('')
+  const [brands, setBrands] = useState<any[]>([]);
+  const [platforms, setPlatforms] = useState<any[]>([]);
+  const [selectedBrand, setSelectedBrand] = useState('');
 
-  const [isAddingPlatform, setIsAddingPlatform] = useState(false)
-  const [newPlatformName, setNewPlatformName] = useState('')
+  const [isAddingBrand, setIsAddingBrand] = useState(false);
+  const [newBrandName, setNewBrandName] = useState('');
+
+  const [isAddingPlatform, setIsAddingPlatform] = useState(false);
+  const [newPlatformName, setNewPlatformName] = useState('');
 
   const [formData, setFormData] = useState<any>({
     platform_id: '',
@@ -49,41 +50,39 @@ export default function AddItemPage() {
     rotation_front: 0,
     rotation_back: 0,
     rotation_detail: 0,
-  })
+  });
 
-  const [imageFiles, setImageFiles] = useState<any>({ front: null, back: null, detail: null })
-  const [previews, setPreviews] = useState<any>({ front: null, back: null, detail: null })
+  const [imageFiles, setImageFiles] = useState<any>({ front: null, back: null, detail: null });
+  const [previews, setPreviews] = useState<any>({ front: null, back: null, detail: null });
   const [zoomedImage, setZoomedImage] = useState<any>(null);
 
-  // --- CHARGEMENT INITIAL (API ROUTES) ---
   useEffect(() => {
-    const type = searchParams.get('type')
+    const type = searchParams.get('type');
     if (type === 'games' || type === 'hardware') {
-      setMode(type)
+      setMode(type);
     }
 
     async function fetchBrands() {
-      const res = await fetch('/api/brands')
-      const data = await res.json()
-      if (Array.isArray(data)) setBrands(data)
+      const res = await fetch('/api/brands');
+      const data = await res.json();
+      if (Array.isArray(data)) setBrands(data);
     }
-    fetchBrands()
-  }, [searchParams])
+    fetchBrands();
+  }, [searchParams]);
 
   useEffect(() => {
     async function fetchPlatforms() {
       if (!selectedBrand) {
-        setPlatforms([])
-        return
+        setPlatforms([]);
+        return;
       }
-      const res = await fetch(`/api/platforms?brand_id=${selectedBrand}`)
-      const data = await res.json()
-      if (Array.isArray(data)) setPlatforms(data)
+      const res = await fetch(`/api/platforms?brand_id=${selectedBrand}`);
+      const data = await res.json();
+      if (Array.isArray(data)) setPlatforms(data);
     }
-    fetchPlatforms()
-  }, [selectedBrand])
+    fetchPlatforms();
+  }, [selectedBrand]);
 
-  // --- ACTIONS BRANDS / PLATFORMS ---
   const handleAddBrand = async () => {
     if (!newBrandName.trim()) return;
     const res = await fetch('/api/brands', {
@@ -114,7 +113,6 @@ export default function AddItemPage() {
     setNewPlatformName('');
   };
 
-  // --- GESTION FORMULAIRE & IMAGES ---
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
     const val = type === 'checkbox' ? (e.target as HTMLInputElement).checked : value;
@@ -122,29 +120,29 @@ export default function AddItemPage() {
   };
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>, slot: string) => {
-    const file = e.target.files?.[0] || null
-    setImageFiles({ ...imageFiles, [slot]: file })
-    if (file) setPreviews({ ...previews, [slot]: URL.createObjectURL(file) })
-  }
+    const file = e.target.files?.[0] || null;
+    setImageFiles({ ...imageFiles, [slot]: file });
+    if (file) setPreviews({ ...previews, [slot]: URL.createObjectURL(file) });
+  };
 
   const uploadToCloudinary = async (file: File) => {
     const data = new FormData();
     data.append("file", file);
-    data.append("upload_preset", "Inventaire_Retrogaming"); // ⚠️ À REMPLACER
+    data.append("upload_preset", "Inventaire_Retrogaming");
     
-    const res = await fetch(`https://api.cloudinary.com/v1_1/dehv2hd06/image/upload`, { // ⚠️ À REMPLACER
+    const res = await fetch(`https://api.cloudinary.com/v1_1/dehv2hd06/image/upload`, {
       method: "POST",
       body: data
     });
     const fileData = await res.json();
     return fileData.secure_url;
-  }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
+    e.preventDefault();
+    setLoading(true);
     try {
-      const urls: any = { front: null, back: null, detail: null }
+      const urls: any = { front: null, back: null, detail: null };
       for (const slot of ['front', 'back', 'detail']) {
         if (imageFiles[slot]) {
           urls[slot] = await uploadToCloudinary(imageFiles[slot]);
@@ -167,30 +165,27 @@ export default function AddItemPage() {
 
       if (!res.ok) throw new Error("Erreur serveur lors de l'enregistrement");
 
-      router.push('/')
-      router.refresh()
+      router.push('/');
+      router.refresh();
     } catch (err: any) {
-      alert("Erreur: " + err.message)
+      alert("Erreur: " + err.message);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
-console.log("BUILD TEST");
+  };
+
   return (
     <main className="min-h-screen bg-slate-50 p-4 md:p-12 text-black">
       <div className="max-w-6xl mx-auto">
         <Link href="/" className="text-indigo-600 hover:text-indigo-800 mb-6 inline-block font-bold">← Retour au Musée</Link>
 
         <form onSubmit={handleSubmit} className="space-y-8">
-          {/* SWITCH MODE */}
           <div className="flex p-1.5 bg-slate-200 rounded-2xl w-full md:w-fit shadow-inner">
             <button type="button" onClick={() => setMode('hardware')} className={`px-10 py-3 rounded-xl font-black transition-all ${mode === 'hardware' ? 'bg-white text-indigo-600 shadow-md' : 'text-slate-500 hover:text-slate-700'}`}>🕹️ MATÉRIEL</button>
             <button type="button" onClick={() => setMode('games')} className={`px-10 py-3 rounded-xl font-black transition-all ${mode === 'games' ? 'bg-white text-indigo-600 shadow-md' : 'text-slate-500 hover:text-slate-700'}`}>💿 JEU VIDÉO</button>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            
-            {/* COLONNE GAUCHE : PHOTOS */}
             <div className="lg:col-span-4 space-y-6">
               <h3 className="font-black text-xl uppercase tracking-tighter border-l-4 border-amber-500 pl-3">Galerie Photos</h3>
               <div className="flex flex-col gap-4">
@@ -225,10 +220,7 @@ console.log("BUILD TEST");
               </div>
             </div>
 
-            {/* COLONNE DROITE : FORMULAIRE */}
             <div className="lg:col-span-8 space-y-8 bg-white p-6 md:p-10 rounded-[40px] shadow-sm border border-slate-100">
-              
-              {/* SECTION 1 : IDENTIFICATION */}
               <section className="space-y-5">
                 <h3 className="font-black text-indigo-900 uppercase text-xs tracking-widest border-b pb-2">1. Identification</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -289,7 +281,6 @@ console.log("BUILD TEST");
                 </div>
               </section>
 
- {/* SECTION 2 : DETAILS SPECIFIQUES */}
               {mode === 'hardware' ? (
                 <section className="space-y-4">
                   <h3 className="font-black text-amber-600 uppercase text-xs tracking-widest border-b border-amber-100 pb-2">2. Détails Matériel</h3>
@@ -347,7 +338,6 @@ console.log("BUILD TEST");
                 </section>
               )}
 
-              {/* SECTION 3 : ACQUISITION */}
               <section className="space-y-5 pt-4">
                 <h3 className="font-black text-slate-900 uppercase text-xs tracking-widest border-b pb-2">3. Acquisition & Valeur</h3>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -382,7 +372,6 @@ console.log("BUILD TEST");
         </form>
       </div>
 
-      {/* MODALE ZOOM */}
       {zoomedImage && (
         <div className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-6 backdrop-blur-md cursor-zoom-out" onClick={() => setZoomedImage(null)}>
           <img src={zoomedImage.url} className="max-w-[90vw] max-h-[85vh] object-contain shadow-2xl transition-transform" style={{ transform: `rotate(${zoomedImage.rotation}deg)` }} alt="Zoom" />
@@ -392,6 +381,16 @@ console.log("BUILD TEST");
   );
 }
 
+// --- COMPOSANT DE PAGE (Avec Suspense) ---
+export default function AddItemPage() {
+  return (
+    <Suspense fallback={<div className="p-20 text-center font-black uppercase italic text-black">Chargement du formulaire...</div>}>
+      <AddItemContent />
+    </Suspense>
+  );
+}
+
+// --- SOUS-COMPOSANTS ---
 function Checkbox({ label, name, checked, onChange }: any) {
   return (
     <label className="flex items-center gap-2 cursor-pointer group bg-white px-4 py-2 rounded-xl shadow-sm hover:ring-2 hover:ring-indigo-500 transition-all">
@@ -400,3 +399,4 @@ function Checkbox({ label, name, checked, onChange }: any) {
     </label>
   );
 }
+```</Suspense>
