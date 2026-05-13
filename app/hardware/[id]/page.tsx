@@ -1,5 +1,8 @@
 'use client';
 
+// Ajoute cette ligne pour forcer le rendu dynamique
+export const dynamic = 'force-dynamic';
+
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
