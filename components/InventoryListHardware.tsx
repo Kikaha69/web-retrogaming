@@ -1,28 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link'; // 👈 On importe Link ici
-
-interface Hardware {
-  id: number;
-  name: string;
-  model: string;
-  region: string;
-  photo_front: string;
-  status: string;
-  rotation_front: number;
-}
+import Link from 'next/link';
+import { photoUrl } from '@/lib/cloudinary';
 
 export default function InventoryListHardware() {
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const getRotatedUrl = (url: string, rotation: number) => {
-    if (!url) return "/placeholder.png"; 
-    if (!rotation || rotation === 0) return url;
-    return url.replace("/upload/", `/upload/a_${rotation}/`);
-  };
 
   useEffect(() => {
     const fetchHardware = async () => {
@@ -67,7 +52,7 @@ export default function InventoryListHardware() {
             <div className="h-48 w-full bg-slate-200 relative overflow-hidden">
               {item.photo_front ? (
                 <img 
-                  src={getRotatedUrl(item.photo_front, item.rotation_front)} 
+                  src={photoUrl(item.photo_front, item.rotation_front, 600)} 
                   alt={item.name}
                   className="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform duration-300"
                 />
@@ -83,7 +68,7 @@ export default function InventoryListHardware() {
               <h3 className="font-bold text-slate-900 text-lg leading-tight mb-1 group-hover:text-indigo-600 transition-colors">
                 {item.name}
               </h3>
-              <p className="text-slate-500 text-sm mb-3">{item.model || 'Modèle non précisé'}</p>
+              <p className="text-slate-500 text-sm mb-3">{[item.platform_name, item.version].filter(Boolean).join(' · ') || 'Plateforme non précisée'}</p>
               <div className="flex items-center justify-between">
                 <span className={`text-xs font-bold px-2 py-1 rounded-md ${item.status === 'Collection' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
                   {item.status}

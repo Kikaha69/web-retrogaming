@@ -1,13 +1,5 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  // Empêche Next.js d'essayer de deviner si les pages sont statiques
-  experimental: {
-    // Cette option aide souvent quand le prerendering bloque
-    forceSwcTransforms: true, 
-  }
-};
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {};
 
 export default nextConfig;
