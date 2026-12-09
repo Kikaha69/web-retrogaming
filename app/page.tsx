@@ -1,54 +1,44 @@
-'use client';
+import { Suspense } from "react";
+import Link from "next/link";
+import AuthButton from "@/components/AuthButton";
+import ItemList from "@/components/ItemList";
+import type { ItemKind } from "@/lib/types";
 
-import { useState } from 'react'
-import InventoryListHardware from '../components/InventoryListHardware'
-import InventoryListGames from '../components/InventoryListGames'
-import Link from 'next/link'
+export default async function Home({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const { tab } = await searchParams;
+  const kind: ItemKind = tab === "games" ? "games" : "hardware";
 
-export default function Home() {
-  const [activeTab, setActiveTab] = useState<'hardware' | 'games'>('hardware')
+  const tabLink = (k: ItemKind, label: string) => (
+    <Link href={`/?tab=${k}`} replace
+      className={`flex-1 rounded-xl px-5 py-3 text-center font-bold transition-all md:flex-none md:px-8 ${
+        kind === k ? "bg-white text-indigo-600 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
+      {label}
+    </Link>
+  );
 
   return (
-    <main className="min-h-screen bg-slate-50 p-4 md:p-12 text-black">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex justify-between items-center mb-10">
+    <main className="min-h-screen bg-slate-50 p-4 text-slate-900 md:p-10">
+      <div className="mx-auto max-w-7xl space-y-6">
+        <header className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-4xl font-black text-slate-900 tracking-tighter">Ze REtrogaming Collection</h1>
-            <p className="text-slate-500 font-medium">Gestionnaire de collection personnel</p>
+            <h1 className="text-2xl font-black tracking-tighter text-slate-900 md:text-4xl">Ma collection retrogaming</h1>
+            <div className="mt-1"><AuthButton /></div>
           </div>
-          
-          <Link 
-            href={`/add?type=${activeTab}`} 
-            className="bg-indigo-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-indigo-700 shadow-lg transition-transform active:scale-95"
-          >
-            + Ajouter {activeTab === 'hardware' ? 'un matériel' : 'un jeu'}
+          <Link href={`/add?type=${kind}`}
+            className="shrink-0 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg transition-transform hover:bg-indigo-700 active:scale-95 md:px-6">
+            + {kind === "hardware" ? "Matériel" : "Jeu"}
           </Link>
-        </div>
+        </header>
 
-        <div className="flex gap-2 p-1.5 bg-slate-200/50 rounded-2xl w-fit mb-8">
-          <button 
-            onClick={() => setActiveTab('hardware')}
-            className={`px-8 py-3 rounded-xl font-bold transition-all ${activeTab === 'hardware' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-          >
-            🕹️ Matériel
-          </button>
-          <button 
-            onClick={() => setActiveTab('games')}
-            className={`px-8 py-3 rounded-xl font-bold transition-all ${activeTab === 'games' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-          >
-            💿 Jeux Vidéo
-          </button>
-        </div>
+        <nav className="flex gap-1 rounded-2xl bg-slate-200/60 p-1.5 md:w-fit">
+          {tabLink("hardware", "🕹️ Matériel")}
+          {tabLink("games", "💿 Jeux vidéo")}
+        </nav>
 
-        <div className="mt-4">
-          {/* Les composants ci-dessous gèrent maintenant eux-mêmes la connexion à Turso */}
-          {activeTab === 'hardware' ? (
-            <InventoryListHardware />
-          ) : (
-            <InventoryListGames />
-          )}
-        </div>
+        <Suspense fallback={<p className="py-20 text-center font-bold text-indigo-600 animate-pulse">Chargement…</p>}>
+          <ItemList key={kind} kind={kind} />
+        </Suspense>
       </div>
     </main>
-  )
+  );
 }

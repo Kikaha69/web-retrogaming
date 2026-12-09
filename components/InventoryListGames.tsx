@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { photoUrl } from '@/lib/cloudinary'
 
 export default function InventoryListGames() {
   const [items, setItems] = useState<any[]>([])
@@ -111,9 +112,8 @@ export default function InventoryListGames() {
                 {/* Image (URLs Cloudinary maintenant) */}
                 <div className="aspect-[3/4] bg-[#f8fafc] relative overflow-hidden flex items-center justify-center p-4">
                   <img
-                    src={game.photo_front || '/placeholder-game.png'}
+                    src={photoUrl(game.photo_front, game.rotation_front, 500)}
                     className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-110"
-                    style={{ transform: `rotate(${game.rotation_front || 0}deg)` }}
                     alt={game.title}
                   />
                   

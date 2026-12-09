@@ -1,15 +1,22 @@
-import { createClient } from "@libsql/client";
+import { createClient, type Client } from "@libsql/client";
 
-// On récupère les variables du fichier .env.local
-const url = process.env.TURSO_DATABASE_URL;
-const authToken = process.env.TURSO_AUTH_TOKEN;
+let client: Client | null = null;
 
-// Petite sécurité pour t'avertir si les clés sont manquantes
-if (!url || !authToken) {
-  console.warn("⚠️ Attention : Les variables TURSO_DATABASE_URL ou TURSO_AUTH_TOKEN sont manquantes dans .env.local");
+/**
+ * Client Turso créé à la demande : l'import du module ne plante pas
+ * si les variables d'environnement manquent (ex. pendant le build).
+ */
+export function getDb(): Client {
+  if (client) return client;
+
+  const url = process.env.TURSO_DATABASE_URL;
+  const authToken = process.env.TURSO_AUTH_TOKEN;
+  if (!url || !authToken) {
+    throw new Error(
+      "Variables TURSO_DATABASE_URL / TURSO_AUTH_TOKEN manquantes (voir .env.example)."
+    );
+  }
+
+  client = createClient({ url, authToken });
+  return client;
 }
-
-export const db = createClient({
-  url: url || "",
-  authToken: authToken || "",
-});
