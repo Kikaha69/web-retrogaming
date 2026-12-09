@@ -173,8 +173,8 @@ export default function ItemList({ kind }: { kind: ItemKind }) {
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4 xl:grid-cols-5">
           {visible.map((i) => {
-            const cib = "is_cib" in i && (i.is_cib || (i.is_boxed && i.has_manual));
-            const amount = num(i.estimated_value) ?? num(i.acquisition_price);
+            const cib = "is_cib" in i && Boolean(i.is_cib || (i.is_boxed && i.has_manual));
+            const amount = num(i.estimated_value) || num(i.acquisition_price);
             return (
               <Link key={i.id} href={`/${kind}/${i.id}`}
                 className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-lg">
