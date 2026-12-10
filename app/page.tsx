@@ -20,20 +20,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
   return (
     <main className="min-h-screen bg-slate-50 p-4 text-slate-900 md:p-10">
       <div className="mx-auto max-w-7xl space-y-6">
-        <header className="flex items-start justify-between gap-4">
-          <div>
+        <div className="space-y-2">
+          <header className="flex items-start justify-between gap-4">
             <h1 className="text-2xl font-black tracking-tighter text-slate-900 md:text-4xl">Ma collection retrogaming</h1>
-            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-              <Link href="/stats" className="text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-indigo-600">📊 Statistiques</Link>
-              <AuthButton />
-              <InstallButton />
-            </div>
+            <Link href={`/add?type=${kind}`}
+              className="shrink-0 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg transition-transform hover:bg-indigo-700 active:scale-95 md:px-6">
+              + {kind === "hardware" ? "Matériel" : "Jeu"}
+            </Link>
+          </header>
+          {/* Liens secondaires sur toute la largeur : ils passent à la ligne proprement sur petit écran */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <Link href="/stats" className="whitespace-nowrap text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-indigo-600">📊 Statistiques</Link>
+            <AuthButton />
+            <InstallButton />
           </div>
-          <Link href={`/add?type=${kind}`}
-            className="shrink-0 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg transition-transform hover:bg-indigo-700 active:scale-95 md:px-6">
-            + {kind === "hardware" ? "Matériel" : "Jeu"}
-          </Link>
-        </header>
+        </div>
 
         <nav className="flex gap-1 rounded-2xl bg-slate-200/60 p-1.5 md:w-fit">
           {tabLink("hardware", "🕹️ Matériel")}

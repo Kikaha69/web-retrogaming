@@ -3,7 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 
-const cls = "text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-indigo-600";
+const cls = "whitespace-nowrap text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-indigo-600";
 
 type Env = "server" | "standalone" | "ios" | "other";
 
