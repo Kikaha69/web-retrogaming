@@ -85,7 +85,7 @@ function coerce(type: FieldType, value: unknown): string | number | null {
       return Number.isFinite(n) ? n : null;
     }
     case "bool":
-      return value === true || value === 1 || value === "1" || value === "true" ? 1 : 0;
+      return value === true || value === 1 || /^(1|true|oui|yes|vrai|x|✓)$/i.test(String(value).trim()) ? 1 : 0;
     case "rotation": {
       const n = Number(value);
       return [0, 90, 180, 270].includes(n) ? n : 0;

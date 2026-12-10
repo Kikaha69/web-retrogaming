@@ -20,10 +20,13 @@ export default function AuthButton() {
     return <Link href="/login" className="text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-indigo-600">🔒 Connexion</Link>;
   }
   return (
-    <button
-      onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); setAuthed(false); router.refresh(); }}
-      className="text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-red-500">
-      Déconnexion
-    </button>
+    <div className="flex items-center gap-4">
+      <Link href="/backup" className="text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-indigo-600">💾 Sauvegarde</Link>
+      <button
+        onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); setAuthed(false); router.refresh(); }}
+        className="text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-red-500">
+        Déconnexion
+      </button>
+    </div>
   );
 }
