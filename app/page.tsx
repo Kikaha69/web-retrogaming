@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import AuthButton from "@/components/AuthButton";
+import InstallButton from "@/components/InstallButton";
 import ItemList from "@/components/ItemList";
 import type { ItemKind } from "@/lib/types";
 
@@ -22,7 +23,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
         <header className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-black tracking-tighter text-slate-900 md:text-4xl">Ma collection retrogaming</h1>
-            <div className="mt-1"><AuthButton /></div>
+            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
+              <Link href="/stats" className="text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-indigo-600">📊 Statistiques</Link>
+              <AuthButton />
+              <InstallButton />
+            </div>
           </div>
           <Link href={`/add?type=${kind}`}
             className="shrink-0 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg transition-transform hover:bg-indigo-700 active:scale-95 md:px-6">
